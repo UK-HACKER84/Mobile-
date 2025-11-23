@@ -1,0 +1,118 @@
+
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile Info Finder - UK HACKER</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{
+  background:#eef3ff;
+  padding:20px;
+  text-align:center;
+  transition:0.3s;
+}
+.dark{
+  background:#1b1b1b;color:white;
+}
+.container{
+  max-width:600px;
+  margin:auto;
+  background:white;
+  padding:20px;
+  border-radius:18px;
+  box-shadow:0 0 20px rgba(0,0,0,0.1);
+}
+.dark .container{
+  background:#2b2b2b;color:white;
+}
+.top-bar{
+  display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;
+}
+.dev{
+  font-size:13px;color:#444;
+}
+.dark .dev{color:#ccc;}
+.toggle{
+  width:50px;height:26px;border-radius:20px;cursor:pointer;
+  background:#ccc;position:relative;transition:0.3s;
+}
+.toggle.active{background:#6a00ff;}
+.toggle .circle{
+  width:22px;height:22px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;transition:0.3s;
+}
+.toggle.active .circle{left:26px;}
+input{
+  width:100%;padding:14px;border-radius:10px;border:1px solid #ccc;margin-bottom:15px;font-size:16px;
+}
+button{
+  width:100%;padding:14px;border:none;border-radius:30px;font-size:16px;font-weight:600;cursor:pointer;background:linear-gradient(90deg,#0066ff,#aa2bff);color:white;
+}
+#result{
+  margin-top:20px;text-align:left;padding:15px;border-radius:10px;background:#f7f7f7;display:none;
+}
+.dark #result{background:#3a3a3a;color:white;}
+.popup{
+  position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.65);display:flex;justify-content:center;align-items:center;z-index:999;
+}
+.popup-box{
+  background:white;padding:25px;border-radius:15px;text-align:center;width:80%;max-width:350px;
+}
+.popup a{
+  background:#25d366;color:white;padding:12px 20px;border-radius:10px;text-decoration:none;display:inline-block;margin-top:10px;font-weight:600;
+}
+</style>
+</head>
+<body><div class="popup" id="popup">
+  <div class="popup-box">
+    <h3>Join Our Official Channel</h3>
+    <p>Access tool after joining.</p>
+    <a href="https://whatsapp.com/channel/0029VakatojD38COSqLjIg2s">Join Now</a>
+    <br><br>
+    <button onclick="closePopup()" style="padding:10px 20px;border:none;border-radius:10px;background:#6a00ff;color:white">Continue</button>
+  </div>
+</div><div class="top-bar">
+  <div class="dev">Powered By: Team UK-HACKER</div>
+  <div class="toggle" id="modeToggle" onclick="toggleMode()"><div class="circle"></div></div>
+</div><div class="container">
+  <h2>Mobile Info Finder</h2>
+  <p>Find full specifications of any mobile phone</p>  <input type="text" id="query" placeholder="Enter device name... (Example: Samsung A32)">
+  <button onclick="searchDevice()">Search Device</button>  <div id="result"></div>
+</div><script>
+function closePopup(){document.getElementById('popup').style.display='none';}
+
+function toggleMode(){
+  let body=document.body;
+  let toggle=document.getElementById('modeToggle');
+  body.classList.toggle('dark');
+  toggle.classList.toggle('active');
+}
+
+async function searchDevice(){
+  let q=document.getElementById('query').value.trim();
+  let res=document.getElementById('result');
+  if(q===""){res.style.display="block";res.innerHTML="Enter a valid device name!";return;}
+
+  res.style.display="block";
+  res.innerHTML="Searching...";
+
+  try{
+    let api=`https://api-mobilespecs.azharimm.dev/v2/search?query=${q}`;
+    let data=await fetch(api).then(r=>r.json());
+
+    if(!data.data || data.data.devices.length===0){res.innerHTML="No device found!";return;}
+
+    let phone=data.data.devices[0];
+
+    let details=`<h3>${phone.phone_name}</h3>
+                 <img src="${phone.thumbnail}" width="120" style="border-radius:10px;margin:10px 0;">
+                 <p><b>Brand:</b> ${phone.brand}</p>
+                 <p><b>Slug:</b> ${phone.slug}</p>
+                 <p style='margin-top:10px;'>Full details available on API fetch.</p>`;
+
+    res.innerHTML=details;
+  }
+  catch(e){res.innerHTML="Error fetching data!";}
+}
+</script></body>
+</html>
